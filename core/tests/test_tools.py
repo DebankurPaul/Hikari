@@ -401,13 +401,30 @@ def test_timer_recognition_and_negation():
         ("timer.set", "read", {"seconds": 120, "label": "open Safari"})
     ]
     for text in (
+        "5 minute ka timer band karo",
+        "5 minute ka timer cancel karo",
+        "timer band karo",
+        "timer band kar do",
+        "timer cancel karo",
+        "timer stop karo",
+        "टाइमर बंद करो",
+        "टाइमर कैंसल करो",
+        "cancel my 5 minute timer",
+    ):
+        found, notes = calls(text, timers=1)
+        assert found == [("timer.cancel", "read", {})] and "cancelled" in notes[0], text
+    for text in (
         "Don't cancel my timer",
         "don’t set a 5 minute timer",
+        "timer band mat karo",
+        "timer band mat kar do",
         "5 मिनट का टाइमर मत लगाओ",
         "Did you set a timer for 5 minutes?",
         "remind me to open Safari tomorrow",
+        "timer band kar raha hoon",
+        "timer stop ho gaya",
     ):
-        assert not calls(text)[0]
+        assert not calls(text, timers=1)[0], text
 
 
 def test_follow_up_creates_one_countdown_only_for_the_same_client(monkeypatch, assert_valid):

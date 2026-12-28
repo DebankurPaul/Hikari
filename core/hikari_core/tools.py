@@ -92,7 +92,11 @@ _TIMER = [
     re.compile(rf"\bremind me in\s+{_N}\s*{_UNIT}(?:\s+to\s+(?P<what>[^.!?]{{1,60}}))?", re.IGNORECASE),
 ]
 _HALF_HOUR = re.compile(r"\bhalf an? hour\s+(?:timer|alarm)\b|\b(?:timer|alarm)\s+for\s+half an? hour\b", re.I)
-_CANCEL_TIMER = re.compile(r"\b(?:cancel|stop|clear|turn off|band karo)\b.{0,20}\b(?:timer|alarm)s?\b", re.I)
+_CANCEL_TIMER = re.compile(
+    r"\b(?:cancel|stop|clear|turn off|band karo)\b.{0,20}\b(?:timer|alarm)s?\b"
+    r"|\b(?:timer|alarm)s?\s+(?:band|cancel|stop|clear)\s+kar(?:o|do|\s+do)\b",
+    re.I,
+)
 MAX_TIMER_S = 24 * 3600
 
 
@@ -185,12 +189,12 @@ def detect(text: str, apps: dict[str, str] | None = None, timers: int = 0) -> De
     if (
         not text.strip()
         or _NOT_A_REQUEST.search(text.replace("’", "'"))
-        or re.search(r"बंद मत|मत (?:कर|लगा)|(?:nahi|nahin|mat) (?:karo|lagao)", text, re.I)
+        or re.search(r"बंद मत|मत (?:कर|लगा)|(?:nahi|nahin|mat) (?:kar(?:o|do|\s+do)|lagao)", text, re.I)
     ):
         return out
     # Timers first: "start a 25 minute timer" is a timer, not an app called "a 25 minute timer".
     seconds, what = None, None
-    if _CANCEL_TIMER.search(text) or re.search(r"टाइमर (?:बंद|रद्द) कर", text):
+    if _CANCEL_TIMER.search(text) or re.search(r"टाइमर (?:बंद|रद्द|कैंसल) कर", text):
         out.calls.append(Call("timer.cancel", "read", "Cancel the running timer(s)", {}))
         out.notes.append(
             "(You just cancelled their timer, as they asked. Say so in a few words.)"
